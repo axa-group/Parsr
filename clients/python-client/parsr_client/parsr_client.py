@@ -100,19 +100,19 @@ class ParsrClient():
                 raise Exception('No server address provided')
             else:
                 server = self.server
-                packet = {
-                    'file': (
-                        file_path,
-                        open(file_path, 'rb'),
-                        'application/pdf'),
-                    'config': (config_path,
-                               open(config_path, 'rb'),
-                               'application/json'),
-                }
-                r = post(
-                    'http://' + server + '/api/v1/document',
-                    files=packet)
-                jobId = r.text
+        packet = {
+            'file': (
+                file_path,
+                open(file_path, 'rb'),
+                'application/pdf'),
+            'config': (config_path,
+                       open(config_path, 'rb'),
+                       'application/json'),
+        }
+        r = post(
+            'http://' + server + '/api/v1/document',
+            files=packet)
+        jobId = r.text
         if not document_name:
             document_name = path.splitext(path.basename(file_path))[0]
         if document_name not in self.revision_history:
@@ -249,10 +249,10 @@ class ParsrClient():
                 raise Exception('No server address provided')
             else:
                 server = self.server
-                responses = []
-                chdir(folder)
-                files = [glob(e) for e in self.__supported_input_files()]
-                files_flat = list(chain.from_iterable(files))
+        responses = []
+        chdir(folder)
+        files = [glob(e) for e in self.__supported_input_files()]
+        files_flat = list(chain.from_iterable(files))
         for file in files_flat:
             packet = {
                 'file': (file, open(file, 'rb'), 'application/pdf'),
@@ -285,8 +285,6 @@ class ParsrClient():
                 raise Exception('No request ID provided')
             else:
                 request_id = self.request_id
-        if self.server == "":
-            raise Exception('No server address provided')
         r = get(
             'http://{}/api/v1/queue/{}'.format(server, request_id))
         return {
