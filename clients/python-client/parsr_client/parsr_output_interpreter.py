@@ -43,6 +43,7 @@ class ParsrOutputInterpreter(object):
             for element in page['elements']:
                 if element['type'] in self.__get_text_types():
                     txts.append(element)
+        return txts
 
     def __get_text_objects(self, page_number=None):
         texts = []
@@ -57,7 +58,7 @@ class ParsrOutputInterpreter(object):
                     if element['type'] in self.__get_text_types():
                         texts.append(element)
         else:
-            texts = self.__text_object_none_page(texts, page_number)
+            texts = self.__text_objects_none_page(texts, page_number)
 
         return texts
 
