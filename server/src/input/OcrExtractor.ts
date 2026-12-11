@@ -44,7 +44,7 @@ export abstract class OcrExtractorFactory extends OcrExtractor {
     let rotationCorrection = null;
     const orignalInput = inputFile;
     try {
-      if (fixRotation && !this.isPdfFile(inputFile)) {
+      if (fixRotation && !(await this.isPdfFile(inputFile))) {
         rotationCorrection = await this.correctImageForRotation(inputFile);
         inputFile = rotationCorrection.fileName;
       }
@@ -53,8 +53,8 @@ export abstract class OcrExtractorFactory extends OcrExtractor {
     }
 
     return this.scanFile(inputFile)
-      .then((doc: Document) => {
-        if (this.isPdfFile(inputFile)) {
+      .then(async(doc: Document) => {
+        if (await this.isPdfFile(inputFile)) {
           return doc;
         }
         return setPageDimensions(doc, orignalInput);
@@ -72,9 +72,11 @@ export abstract class OcrExtractorFactory extends OcrExtractor {
       });
   }
 
-  public isPdfFile(filePath: string): boolean {
-    const fileType: { ext: string; mime: string } = filetype(fs.readFileSync(filePath));
-    return fileType !== null && fileType.ext.toLowerCase() === 'pdf';
+  public async isPdfFile(filePath: string): Promise<boolean> {
+    const fileType: { ext: string; mime: string } = await filetype.fromBuffer(
+      fs.readFileSync(filePath),
+    );
+    return fileType != null && fileType.ext.toLowerCase() === 'pdf';
   }
 
   protected correctImageForRotation(srcImg: string): Promise<RotationCorrection> {

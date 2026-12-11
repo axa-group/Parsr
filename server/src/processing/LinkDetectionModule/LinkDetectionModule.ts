@@ -35,9 +35,10 @@ export class LinkDetectionModule extends Module {
 
   public async main(doc: Document): Promise<Document> {
     let mdLinks: DumpPdfLinksResponse[] = [];
-    const fileType: { ext: string; mime: string } =
-      doc.inputFile && filetype(fs.readFileSync(doc.inputFile));
-    if (!fileType || fileType === null || (fileType && fileType.ext !== 'pdf')) {
+    const fileType: { ext: string; mime: string } = doc.inputFile
+      ? await filetype.fromBuffer(fs.readFileSync(doc.inputFile))
+      : undefined;
+    if (!fileType || fileType.ext !== 'pdf') {
       logger.warn(
         `Warning: Input file ${doc.inputFile} is not a PDF (${utils.prettifyObject(fileType)}); \
         not using meta info for link detection..`,
